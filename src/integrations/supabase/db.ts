@@ -135,7 +135,9 @@ export const supabase = new Proxy({} as SupabaseClient<Database>, {
     if (prop === "from") {
       return (table: string) => fromTable(table);
     }
-    return Reflect.get(getPublicDb(), prop, receiver);
+    // Client-level namespaces (auth, storage, functions, realtime, rpc) live on
+    // the root client — a schema-scoped client (.schema()) does not expose them.
+    return Reflect.get(getRootDb(), prop, receiver);
   },
 }) as SupabaseClient<Database>;
 
